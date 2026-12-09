@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site } from "@/content/site";
 import "./globals.css";
+import { sharedOpenGraph } from "./shared-metadata";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,11 +27,10 @@ export const metadata: Metadata = {
   authors: [{ name: site.name, url: site.url }],
   alternates: { canonical: "/" },
   openGraph: {
-    type: "website",
-    locale: "en_GB",
-    siteName: site.name,
+    ...sharedOpenGraph,
     title: `${site.name} — ${site.role}`,
     description: site.description,
+    url: "/",
   },
   twitter: { card: "summary_large_image" },
 };

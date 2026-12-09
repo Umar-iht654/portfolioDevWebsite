@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
+import { sharedOpenGraph } from "@/app/shared-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -14,17 +15,36 @@ export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/projects/[slug]">): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: PageProps<"/projects/[slug]">,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) return {};
+
+  // Setting `openGraph`/`twitter` here replaces the layout's objects, so carry
+  // over the shared fields and the site's generated preview image.
+  const { openGraph: parentOpenGraph, twitter: parentTwitter } = await parent;
+  const url = `/projects/${project.slug}`;
+
   return {
     title: project.title,
     description: project.tagline,
-    alternates: { canonical: `/projects/${project.slug}` },
-    openGraph: { title: project.title, description: project.tagline },
+    alternates: { canonical: url },
+    openGraph: {
+      ...sharedOpenGraph,
+      title: project.title,
+      description: project.tagline,
+      url,
+      images: parentOpenGraph?.images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.title,
+      description: project.tagline,
+      images: parentTwitter?.images,
+    },
   };
 }
 
