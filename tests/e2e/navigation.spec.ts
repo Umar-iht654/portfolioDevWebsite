@@ -7,7 +7,7 @@ const h1 = (page: import("@playwright/test").Page) =>
 test("homepage renders the hero and links to every project", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page).toHaveTitle(/^Umar Ihtesham/);
+  await expect(page).toHaveTitle("Umar Ihtesham Portfolio");
   await expect(h1(page)).toHaveText("Umar Ihtesham");
   for (const project of projects) {
     await expect(page.locator(`main a[href="/projects/${project.slug}"]`).first()).toBeAttached();
